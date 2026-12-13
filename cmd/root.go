@@ -167,9 +167,10 @@ func ReadTSV(filename string) (string, error) {
 }
 
 // WriteMD writes a string containing a Markdown table to the specified file.
-// If the file does not exist, it is created. If the file exists, it is truncated.
+// New files use mode 0o600 before umask. Existing files are truncated
+// without changing their permissions.
 func WriteMD(filename, content string) error {
-	const markdownFilePerm os.FileMode = 0o644 // rw-r--r--
+	const markdownFilePerm os.FileMode = 0o600
 
 	err := os.WriteFile(filename, []byte(content), markdownFilePerm)
 	if err != nil {
