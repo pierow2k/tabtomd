@@ -5,6 +5,7 @@
 package tabto_test
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/pierow2k/tabtomd/internal/tabto"
@@ -197,5 +198,23 @@ func TestMarkdownBackslashesBeforePipes(t *testing.T) {
 | D\\\\\|E | F |`
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestRenderersRejectInconsistentColumns(t *testing.T) {
+	t.Parallel()
+
+	for name, render := range map[string]func(string) (string, error){
+		"Markdown": tabto.Markdown,
+		"HTML":     tabto.HTML,
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := render("Name\tID\nAlice\t1\nBob")
+			if !errors.Is(err, tabto.ErrInconsistentColumnCount) || got != "" {
+				t.Errorf("expected a column count error and no partial table, got %q, %v", got, err)
+			}
+		})
 	}
 }
