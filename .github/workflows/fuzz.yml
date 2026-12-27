@@ -1,0 +1,71 @@
+name: Nightly fuzzing
+
+on:
+  schedule:
+    - cron: '37 2 * * *'
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: Fuzzing time per target
+        type: choice
+        default: 10m
+        options: [30s, 2m, 10m]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuzz-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Fuzz the committed corpus
+        env:
+          DURATION: ${{ inputs.duration || '10m' }}
+        run: |
+          go test ./internal/mdalign -run '^$' -fuzz '^FuzzAlign$' -fuzztime "$DURATION"
+          go test ./internal/tabto -run '^$' -fuzz '^FuzzRenderers$' -fuzztime "$DURATION"
+          go test ./internal/tabto -run '^$' -fuzz '^FuzzMarkdownAlignment$' -fuzztime "$DURATION"
+
+      - name: Preserve new failing inputs separately
+        if: failure()
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/failures"
+          git ls-files --others -z -- 'internal/*/testdata/fuzz/*/*' |
+            xargs -0 -r cp --parents -t "$RUNNER_TEMP/failures" --
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: fuzz-failures-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/failures
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Replay new inputs and report counts
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/candidates"
+          python3 tools/fuzz_corpus.py import --export "$RUNNER_TEMP/candidates" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tools/fuzz_corpus.py stats | tee "$RUNNER_TEMP/candidates/stats.txt"
+          sed 's/^/    /' "$RUNNER_TEMP/candidates/stats.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-candidates
+          path: ${{ runner.temp }}/candidates
+          overwrite: true
+          retention-days: 14
