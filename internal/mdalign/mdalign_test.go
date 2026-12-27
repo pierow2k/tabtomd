@@ -141,3 +141,34 @@ func TestAlignLimitsPaddingWithoutTruncating(t *testing.T) {
 		t.Error("expected 50 columns of padding with the long cell preserved in full")
 	}
 }
+
+func TestAlignPreservesEscapesAndPaddingOnRepeat(t *testing.T) {
+	t.Parallel()
+
+	// A wide character counts as two display columns. Check each side of
+	// the padding limit, including a cell whose content extends past it.
+	for _, width := range []int{49, 50, 51} {
+		value := strings.Repeat("x", width-2) + "\u754c"
+		rows := []string{"", "|Key|ID|", "|---|---|", "|" + value + "||", `|a\|b|1|`}
+		padded := min(width, 50)
+		want := []string{
+			"| Key" + strings.Repeat(" ", padded-3) + " | ID  |",
+			"| " + strings.Repeat("-", padded) + " | --- |",
+			"| " + value + " |     |",
+			`| a\|b` + strings.Repeat(" ", padded-4) + " | 1   |",
+		}
+
+		for pass := range 2 {
+			got, err := mdalign.Align(rows)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("width %d, pass %d: got %q, want %q", width, pass+1, got, want)
+			}
+
+			rows = got
+		}
+	}
+}
