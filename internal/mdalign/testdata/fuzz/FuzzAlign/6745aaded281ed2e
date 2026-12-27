@@ -1,0 +1,2 @@
+go test fuzz v1
+string("|0\\00||\n|\x1a00|000|\n|0́||")

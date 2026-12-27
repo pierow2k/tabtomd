@@ -1,0 +1,2 @@
+go test fuzz v1
+string("|0\r00|000|000|000|000|0\xf1\x8e\xaf0|0Ԕڻԥ\r\r\rýͱɒ|0\xf1\x96\x92Ϝ|")

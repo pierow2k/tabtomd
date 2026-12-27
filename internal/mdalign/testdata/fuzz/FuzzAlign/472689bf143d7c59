@@ -1,0 +1,2 @@
+go test fuzz v1
+string("|푑0|푑0|\n||")

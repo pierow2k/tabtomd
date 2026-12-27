@@ -1,0 +1,2 @@
+go test fuzz v1
+string("|\xbc|\xbc\x81\xfa\xf9\x81\xfa\xf90|")

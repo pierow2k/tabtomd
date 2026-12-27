@@ -1,0 +1,2 @@
+go test fuzz v1
+string("|\u06040|\u06040|\n||")

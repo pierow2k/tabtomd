@@ -1,0 +1,2 @@
+go test fuzz v1
+string("|\u0604\x7f|\u0604\x01|\n||")
