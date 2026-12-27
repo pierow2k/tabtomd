@@ -5,7 +5,6 @@
 package tabto_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/pierow2k/tabtomd/internal/tabto"
@@ -15,34 +14,45 @@ func TestMarkdown(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
-		name    string
-		text    string
-		want    string
-		wantErr bool
+		name string
+		text string
+		want string
 	}{
 		{
-			name:    "normal table",
-			text:    "Name\tAge\tCity\nAlice\t30\tNew York\nBob\t25\tLos Angeles",
-			wantErr: false,
-			want:    "| Name | Age | City |",
+			name: "normal table",
+			text: "Name\tAge\tCity\nAlice\t30\tNew York\nBob\t25\tLos Angeles",
+			want: `| Name | Age | City |
+| --- | --- | --- |
+| Alice | 30 | New York |
+| Bob | 25 | Los Angeles |`,
 		},
 		{
-			name:    "empty input",
-			text:    "",
-			wantErr: false,
-			want:    "",
+			name: "empty input",
+			text: "",
+			want: "",
 		},
 		{
-			name:    "special characters",
-			text:    "Name|Pipe\tAge\tCity\nAlice|test\t30\tNew York\nBob\\back\t25\tLos Angeles",
-			wantErr: false,
-			want:    "Alice\\|test", // Should escape the pipe
+			name: "special characters",
+			text: "Name|Pipe\tAge\tCity\nAlice|test\t30\tNew York\nBob\\back\t25\tLos Angeles",
+			want: `| Name\|Pipe | Age | City |
+| --- | --- | --- |
+| Alice\|test | 30 | New York |
+| Bob\back | 25 | Los Angeles |`,
 		},
 		{
-			name:    "single row",
-			text:    "Header1\tHeader2\tHeader3",
-			wantErr: false,
-			want:    "| Header1 | Header2 | Header3 |",
+			name: "single row",
+			text: "Header1\tHeader2\tHeader3",
+			want: "| Header1 | Header2 | Header3 |\n| --- | --- | --- |",
+		},
+		{
+			name: "empty first and last fields with CRLF",
+			text: "\tName\t\r\n\tAlice\t\r\n",
+			want: "|  | Name |  |\n| --- | --- | --- |\n|  | Alice |  |",
+		},
+		{
+			name: "whitespace only",
+			text: " \r\n\t\r\n",
+			want: "",
 		},
 	}
 
@@ -51,17 +61,12 @@ func TestMarkdown(t *testing.T) {
 			t.Parallel()
 
 			result, err := tabto.Markdown(testCase.text)
-			if (err != nil) != testCase.wantErr {
-				t.Errorf("Markdown() error = %v, wantErr %v", err, testCase.wantErr)
-
-				return
+			if err != nil {
+				t.Fatal(err)
 			}
 
-			if !testCase.wantErr && !strings.Contains(result, testCase.want) {
-				t.Errorf(
-					"Markdown() result does not contain expected text:\ngot:\n%s\nexpected to contain: %s",
-					result,
-					testCase.want)
+			if result != testCase.want {
+				t.Errorf("Markdown() = %q, want %q", result, testCase.want)
 			}
 		})
 	}
