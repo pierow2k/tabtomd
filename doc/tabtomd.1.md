@@ -1,92 +1,65 @@
 % tabtomd(1) Version {{version}}| General Commands Manual
 %
-% {{version}}
+% {{date}}
 
+# NAME
 
-NAME
-====
-**tabtomd** - Convert tab delimited data to Markdown table
+**tabtomd** - Convert tab-delimited data into a Markdown table
 
-SYNOPSIS
-========
+# SYNOPSIS
 
-| **tabtomd** \[**COMMAND**\] \[**OPTIONS**\]
+**tabtomd** [**-i** *file*] [**-n**] [**-o** *file* | **-p**] [**-q**]
 
-DESCRIPTION
-===========
+# DESCRIPTION
 
-`tabtomd` is a versatile command-line utility for converting tab-delimited
-text into Markdown table format. It supports input from either the system
-clipboard or a specified file and allows the output to be written to
-standard output or saved to a file.
+By default, **tabtomd** reads the clipboard and writes Markdown to standard
+output. Use **-i** to read a file. The first row supplies the column names.
+Each subsequent nonblank row must have the same number of fields.
 
-The tool includes an optional `--pretty` flag to align vertical bars in the
-Markdown table, improving readability and presentation. It is especially
-useful for generating Markdown tables for documentation, reports, or other
-structured data presentations.
+Columns align by default. Padding stops at 50 display columns. Longer
+values are preserved in full. Use **-n** for compact output.
 
-COMMANDS
-========
+# OPTIONS
 
-**completion**
-:   Generate an autocompletion script for the specified shell.
+**-h**, `--help`
+:   Show usage and examples.
 
-**file**
-:   Convert a tab-delimited file to a Markdown table.
+**-i**, `--input` *file*
+:   Read tab-delimited text from *file*.
 
-**help**
-:   Display help information for any command.
+**-n**, `--no-pretty`
+:   Omit column alignment.
 
-**paste**
-:   Convert tab-delimited data from the system clipboard.
+**-o**, `--output` *file*
+:   Write Markdown to *file*, replacing its contents. Cannot be used with **-p**.
 
-**version**
-:   Display the `tabtomd` version and build information.
+**-p**, `--paste`
+:   Replace the clipboard contents with the Markdown table.
 
-FLAGS
-=====
+**-q**, `--quiet`
+:   Suppress status messages. Errors still appear on standard error.
 
-**\-\-output *string***
-:   Specify a file to save the generated Markdown table.
+**-v**, `--version`
+:   Show the version, build details, and license.
 
-**\-\-pretty**
-:   Align vertical bars in the Markdown table for better readability.
+# EXAMPLES
 
-**\-\-print**
-:   Print the Markdown table to standard output.
+Print a table from the clipboard.
 
-EXAMPLES
-========
+    tabtomd
 
-### Convert a tab-delimited file to a Markdown table and print it to the screen
+Convert a file to compact Markdown.
 
-`tabtomd file tsv_file.txt --print`
+    tabtomd --input characters.tsv --no-pretty
 
-### Convert a tab-delimited file to an aligned Markdown table and print it to the screen
+Save an aligned table to a file.
 
-`tabtomd file tsv_file.txt --pretty --print`
+    tabtomd -i characters.tsv -o characters.md
 
-### Convert a tab-delimited file to an aligned Markdown table and save it to a file
+Copy the converted table to the clipboard without printing a status message.
 
-`tabtomd file tsv_file.txt --output markdown_table.md --pretty`
+    tabtomd -i characters.tsv --paste --quiet
 
-### Convert tab-delimited text from the clipboard to a Markdown table and print it to the screen
-
-`tabtomd paste --print`
-
-### Convert tab-delimited text from the clipboard to an aligned Markdown table and print it to the screen
-
-`tabtomd paste --pretty --print`
-
-### Convert tab-delimited text from the clipboard to an aligned Markdown table and save it to a file
-
-`tabtomd paste --output markdown_table.md --pretty`
-
-### Display help for the `file` command
-
-`tabtomd file --help` **OR** `tabtomd help file`
-
-COPYRIGHT
-=========
+# COPYRIGHT
 
 Copyright (C) {{copyright_date}} Pierow2K. Released under the MIT License.

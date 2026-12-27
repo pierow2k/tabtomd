@@ -10,4 +10,6 @@ layout: hextra-home
 {{< /hextra/hero-subtitle >}}
 {{< /hextra/hero-container >}}
 
+This recording describes an earlier version. See [Usage and Flags](/docs/commands/) for current command examples.
+
 {{< audio src="/audio/tabtomd_overview.mp3" >}}

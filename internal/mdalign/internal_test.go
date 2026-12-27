@@ -61,7 +61,7 @@ func Test_parseMarkdownTable(t *testing.T) {
 			name:             "standard table",
 			rows:             []string{"| h1 | h2 |", "|---|---|", "| d1 | d22 |"},
 			wantTable:        [][]string{{"h1", "h2"}, {"d1", "d22"}},
-			wantColumnWidths: []int{2, 3},
+			wantColumnWidths: []int{3, 3},
 			wantErr:          false,
 		},
 		{
@@ -89,7 +89,7 @@ func Test_parseMarkdownTable(t *testing.T) {
 			name:             "table with multi-byte characters",
 			rows:             []string{"| 你好 | a |", "|---|---|", "| 世界 | b |"},
 			wantTable:        [][]string{{"你好", "a"}, {"世界", "b"}},
-			wantColumnWidths: []int{2, 1},
+			wantColumnWidths: []int{4, 3},
 			wantErr:          false,
 		},
 		{

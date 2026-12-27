@@ -178,3 +178,19 @@ func TestHTML(t *testing.T) {
 		})
 	}
 }
+
+func TestMarkdownBackslashesBeforePipes(t *testing.T) {
+	t.Parallel()
+
+	got, err := tabto.Markdown("A\\|B\tC\nD\\\\|E\tF")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := `| A\\\|B | C |
+| --- | --- |
+| D\\\\\|E | F |`
+	if got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}

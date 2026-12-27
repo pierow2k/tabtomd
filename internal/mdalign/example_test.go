@@ -141,9 +141,7 @@ func ExampleAlign_onlyHeaderAndSeparator() {
 	// | ------ |
 }
 
-// Align handles multi-byte characters. Notably, the table align properly
-// with characters that occupy more than one byte, such as Chinese
-// characters.
+// Align measures display width and reserves three columns for short cells.
 //
 //nolint:gosmopolitan
 func ExampleAlign_multiByteCharacters() {
@@ -163,9 +161,9 @@ func ExampleAlign_multiByteCharacters() {
 	}
 
 	// Output:
-	// | 你好 | a |
-	// | --- | --- |
-	// | 世界 | b |
+	// | 你好 | a   |
+	// | ---- | --- |
+	// | 世界 | b   |
 }
 
 func ExampleAlign_malformedRow() {

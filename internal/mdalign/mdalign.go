@@ -7,7 +7,16 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"unicode/utf8"
+
+	"github.com/rivo/uniseg"
+)
+
+const (
+	minColumnWidth = 3
+
+	// MaxColumnWidth limits padding and separator length. Wider cells
+	// are written in full without widening every other row.
+	MaxColumnWidth = 50
 )
 
 // ErrAlignmentFailed is returned when rows in the input Markdown
@@ -32,45 +41,37 @@ func isSeparatorRow(row string) bool {
 // whitespace trimmed from each cell. It returns nil for a header
 // separator or a line without pipes.
 func parseRow(row string, afterHeader bool) []string {
-	// strings.Split on a row containing at least one pipe yields at
-	// least two parts: the empty segments before the first pipe and
-	// after the last pipe. Fewer parts means the row has no pipes and
-	// therefore no cells to parse.
-	const minSplitParts = 2
-
-	// Rows of dashes elsewhere in the table are data.
 	if afterHeader && isSeparatorRow(row) {
 		return nil
 	}
 
-	// Split the row into columns based on the pipe delimiter. The first
-	// and last elements are empty due to the leading and trailing
-	// pipes, so we exclude them from the result.
-	cells := strings.Split(row, "|")
-	if len(cells) < minSplitParts {
-		return nil
-	}
+	// Only unescaped pipes delimit cells. Skip an escaped byte so that
+	// pairs of backslashes cancel, keeping the original escapes in the cell.
+	var cells []string
 
-	cells = cells[1 : len(cells)-1]
+	start := -1
 
-	// Trim whitespace from each cell.
-	for i, cell := range cells {
-		cells[i] = strings.TrimSpace(cell)
+	for pos := 0; pos < len(row); pos++ {
+		switch row[pos] {
+		case '\\':
+			pos++
+		case '|':
+			if start >= 0 {
+				cells = append(cells, strings.TrimSpace(row[start:pos]))
+			}
+
+			start = pos + 1
+		}
 	}
 
 	return cells
 }
 
-// updateColumnWidths widens the entries of columnWidths so that every
-// cell in cells fits within its column. It uses rune counts to correctly
-// handle multi-byte characters.
-// Precondition: len(columnWidths) == len(cells), as guaranteed by the
-// column-count check in parseMarkdownTable.
+// updateColumnWidths measures the Markdown source in terminal display columns.
 func updateColumnWidths(columnWidths []int, cells []string) {
 	for i, cell := range cells {
-		if width := utf8.RuneCountInString(cell); width > columnWidths[i] {
-			columnWidths[i] = width
-		}
+		width := uniseg.StringWidth(cell)
+		columnWidths[i] = min(MaxColumnWidth, max(minColumnWidth, columnWidths[i], width))
 	}
 }
 
@@ -117,23 +118,20 @@ func parseMarkdownTable(rows []string) ([][]string, []int, error) {
 func formatRow(cells []string, columnWidths []int) string {
 	formattedCells := make([]string, len(cells))
 	for i, cell := range cells {
-		formattedCells[i] = fmt.Sprintf("%-*s", columnWidths[i], cell)
+		padding := max(0, columnWidths[i]-uniseg.StringWidth(cell))
+		formattedCells[i] = cell + strings.Repeat(" ", padding)
 	}
 
 	return "| " + strings.Join(formattedCells, " | ") + " |"
 }
 
 // buildHeaderSeparator creates a Markdown header separator row using
-// hyphens, sized according to the calculated column widths. It ensures
-// that each separator has at least minSeparatorWidth hyphens to comply
-// with the Markdown specification requiring a minimum of 3.
+// hyphens, sized according to the calculated column widths.
 func buildHeaderSeparator(columnWidths []int) string {
-	const minSeparatorWidth = 3
-
 	separatorCells := make([]string, len(columnWidths))
 
 	for index, width := range columnWidths {
-		separatorWidth := max(width, minSeparatorWidth)
+		separatorWidth := max(width, minColumnWidth)
 		separatorCells[index] = strings.Repeat("-", separatorWidth)
 	}
 

@@ -7,14 +7,12 @@
 
 **Transform Tab-Delimited Data into Polished Markdown Tables in Seconds**
 
-`tabtomd` is a powerful and user-friendly command-line tool designed to
-convert tab-delimited text into Markdown table format. It supports input
-from either the system clipboard or a specified file and offers flexible
-options to output the converted table to the terminal or save it to a file.
+Run `tabtomd` to convert tab-delimited text from the clipboard into a Markdown
+table on standard output. Use `--input` to read a file, `--output` to save the
+table, or `--paste` to replace the clipboard contents with Markdown.
 
-With features like the optional `--pretty` flag to align table columns,
-`tabtomd` is perfect for creating polished Markdown tables for
-documentation, reports, or any structured data presentations.
+Columns align by default. Padding stops at 50 display columns, and longer
+values stay intact. Use `--no-pretty` for compact output.
 
 **You can find more detailed information on the tabtomd website at
 [https://tabtomd.daspyro.de](https://tabtomd.daspyro.de)**
@@ -44,6 +42,9 @@ tabtomd [flags]
 ```
 
 ### Flags
+
+File names require the corresponding flag. Choose either `--output` or
+`--paste` to redirect the result.
 
 | Short | Long              | Description                                     |
 | ----- | ----------------- | ----------------------------------------------- |
@@ -117,7 +118,7 @@ generated Markdown table to a file:
 
 ```bash
 $ tabtomd --output markdown_table.md
-INFO Markdown table successfully written to markdown_table.md
+level=info msg="Markdown table successfully written to markdown_table.md"
 $
 ```
 
@@ -127,7 +128,7 @@ You can paste the output of `tabtomd` to the clipboard using the `--paste` flag.
 
 ```bash
 $ tabtomd --paste
-INFO Markdown table copied to clipboard.
+level=info msg="Markdown table copied to clipboard."
 $
 ```
 
@@ -148,7 +149,7 @@ By default, the columns in the Markdown table are aligned. If you want to
 avoid the column alignment, use the `--no-pretty` flag:
 
 ```bash
-$ tabtomd
+$ tabtomd --no-pretty
 | Name | Species | Gender |
 | --- | --- | --- |
 | Ariel | Mermaid | Female |

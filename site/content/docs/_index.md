@@ -13,7 +13,7 @@ tab-delimited data into Markdown tables. It offers a simple and efficient
 way to generate well-formatted tables for documentation, reports, and
 presentations.
 
-It can br used as a standalone application or invoked as part of a workflow
+It can be used as a standalone application or invoked as part of a workflow
 using an application such as [Text Expander](https://textexpander.com/),
 [Keyboard Maestro](https://www.keyboardmaestro.com/), or similar to
 automate the conversion process.
@@ -23,9 +23,9 @@ automate the conversion process.
 * **Input Sources** 
 	* Tabtomd can process data from both the **system clipboard** and from **files**.
 * **Output Options**
-	* The converted Markdown table can be **printed to standard output** or **saved to a file**.
+	* The converted Markdown table can be **printed to standard output**, **saved to a file**, or **copied to the clipboard**.
 * **Alignment**
-	* An optional `--pretty` flag aligns vertical bars in the Markdown table, enhancing readability.
+	* Columns align by default. Use `--no-pretty` for compact output.
 
 
 ### Audio Overview

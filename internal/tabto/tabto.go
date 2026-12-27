@@ -10,22 +10,18 @@ package tabto
 import (
 	"errors"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/jedib0t/go-pretty/v6/table"
+	"github.com/pierow2k/tabtomd/internal/mdalign"
 )
 
-const (
-	// defaultOutputBufferSize is the initial capacity allocated for the
-	// strings.Builder used when rendering table output. This value reduces
-	// memory allocations for typical table sizes.
-	defaultOutputBufferSize = 1024
+const defaultOutputBufferSize = 1024
 
-	// defaultMaxColumnWidth is the maximum width applied to table columns
-	// when rendering Markdown output. This prevents excessively wide columns
-	// while allowing content to wrap naturally.
-	defaultMaxColumnWidth = 50
-)
+// go-pretty adds one backslash per pipe. Double any literal backslashes
+// immediately before it so that the pipe stays escaped in Markdown.
+var backslashesBeforePipe = regexp.MustCompile(`(\\+)\|`)
 
 // ErrInconsistentColumnCount is returned when rows in the input text have
 // varying numbers of columns, indicating malformed tab-delimited data.
@@ -150,10 +146,10 @@ func parseTable(text string) ([][]string, error) {
 // renderTable parses tab-delimited text and renders it using the provided
 // render callback. The first row is treated as the table header.
 //
-// The render callback receives a configured table.Writer and is responsible
+// The render callback receives a writer and the column count. It is responsible
 // for calling the appropriate render method (e.g., RenderMarkdown or
 // RenderHTML) and applying any format-specific configuration.
-func renderTable(text string, render func(table.Writer)) (string, error) {
+func renderTable(text string, render func(table.Writer, int)) (string, error) {
 	tableData, err := parseTable(text)
 	if err != nil {
 		return "", fmt.Errorf("failed to parse table: %w", err)
@@ -188,29 +184,28 @@ func renderTable(text string, render func(table.Writer)) (string, error) {
 		tableWriter.AppendRow(row)
 	}
 
-	render(tableWriter)
+	render(tableWriter, len(headerRow))
 
 	return out.String(), nil
 }
 
-// Markdown converts tab-delimited text into a Markdown table. Column
-// widths are capped at defaultMaxColumnWidth for uniform alignment. The
-// resulting table uses properly spaced vertical bars for readability.
+// Markdown converts tab-delimited text into a compact Markdown table.
 //
 // If parsing fails due to inconsistent column counts, an error wrapping
 // ErrInconsistentColumnCount is returned. The returned string does not
 // include a trailing newline.
 func Markdown(text string) (string, error) {
-	result, err := renderTable(text, func(tableWriter table.Writer) {
-		cols := tableWriter.Length()
+	if strings.Contains(text, `\|`) {
+		text = backslashesBeforePipe.ReplaceAllString(text, `$1$1|`)
+	}
 
-		// Configure maximum width for each column to prevent
-		// excessively wide tables.
+	result, err := renderTable(text, func(tableWriter table.Writer, cols int) {
+		// Bound go-pretty's buffer size estimate even for a single very long cell.
 		configs := make([]table.ColumnConfig, cols)
 		for i := range cols {
 			configs[i] = table.ColumnConfig{
 				Number:   i + 1, // Column numbers are 1-indexed
-				WidthMax: defaultMaxColumnWidth,
+				WidthMax: mdalign.MaxColumnWidth,
 			}
 		}
 
@@ -228,7 +223,7 @@ func Markdown(text string) (string, error) {
 // due to inconsistent column counts, an error wrapping
 // ErrInconsistentColumnCount is returned.
 func HTML(text string) (string, error) {
-	return renderTable(text, func(tw table.Writer) {
+	return renderTable(text, func(tw table.Writer, _ int) {
 		tw.RenderHTML()
 	})
 }

@@ -1,48 +1,32 @@
 ---
-title: "Commands and Flags"
+title: "Usage and Flags"
 weight: 3
 ---
 
-**`tabtomd`** follows a standard command-line application structure:
-
-```bash
-tabtomd [COMMAND] [OPTIONS]
+```text
+tabtomd [flags]
 ```
 
-- **`[COMMAND]`**: Specifies the action to perform (see [Command List](#command-list)).
-- **`[OPTIONS]`**: Optional flags that modify the behavior of the command (see [Flag List](#flag-list)).
+Run `tabtomd` to read tab-delimited text from the clipboard and print
+Markdown to standard output. For file input, always put `--input` or `-i`
+before the filename. The first row becomes the header.
 
-### Command List
+### Flags
 
-The most commonly used commands are **`file`** and **`paste`**, which are
-often combined with [flags](#flag-list) to control the output. The table
-below lists all available commands and their descriptions:
+| Short | Long | Effect |
+| --- | --- | --- |
+| `-h` | `--help` | Show usage and examples. |
+| `-i` | `--input FILE` | Read tab-delimited text from a file. |
+| `-n` | `--no-pretty` | Produce compact Markdown without column alignment. |
+| `-o` | `--output FILE` | Write Markdown to a file, replacing its contents. |
+| `-p` | `--paste` | Replace the clipboard contents with Markdown. |
+| `-q` | `--quiet` | Suppress status messages while keeping errors visible. |
+| `-v` | `--version` | Show the version, build details, and license. |
 
-| Command          | Description                                                         |
-| ---------------- | ------------------------------------------------------------------- |
-| **`file`**       | Convert a tab-delimited _file_ to a Markdown table.                 |
-| **`paste`**      | Convert tab-delimited data _from the system clipboard_ to Markdown. |
-|                  |                                                                     |
-| **`completion`** | Generate an autocompletion script for a specific shell.             |
-| **`help`**       | Display detailed help information for any command.                  |
-| **`version`**    | Display the **tabtomd** version and build details.                  |
+Choose one output destination. Combining `--output` and `--paste` is an error.
 
-### Flag List
+Alignment pads columns to at least three and at most 50 display columns.
+Longer values stay intact and can extend past the aligned column boundary.
 
-Flags are optional parameters that modify how commands behave. The table
-below describes the flags available for use with **tabtomd**:
-
-| Flag                       | Description                                                        |
-| -------------------------- | ------------------------------------------------------------------ |
-| **`--output`** *`string`*  | Specify a file to save the generated Markdown table.               |
-| **`--pretty`**             | Align vertical bars in the Markdown table for improved readability. |
-| **`--print`**              | Print the Markdown table directly to standard output.       |
-
-### Examples
-
-For practical demonstrations of how to use commands and flags, visit the
-examples pages:
-
-- [Examples for the **`file`** command](/docs/file_examples)
-- [Examples for the **`paste`** command](/docs/paste_examples)
-- [**`help`** command examples](/docs/help/#the-help-flag)
+See the [file examples](/docs/file_examples/), [clipboard examples](/docs/paste_examples/),
+or [built-in help](/docs/help_examples/).

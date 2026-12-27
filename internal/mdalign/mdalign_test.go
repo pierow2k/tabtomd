@@ -6,6 +6,7 @@ package mdalign_test
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/pierow2k/tabtomd/internal/mdalign"
@@ -79,14 +80,26 @@ func TestAlign(t *testing.T) {
 			wantErr: false,
 		},
 		{
-			name: "table with multi-byte characters",
-			rows: []string{"| 你好 | a |", "|---|---|", "| 世界 | b |"},
+			name: "mixed display widths and short cells",
+			rows: []string{"| City | X |", "|---|---|", "| 東京 | b |", "| e\u0301 | 👩‍💻 |", "| Rome | 1 |"},
 			want: []string{
-				"| 你好 | a |",
-				"| --- | --- |",
-				"| 世界 | b |",
+				"| City | X   |",
+				"| ---- | --- |",
+				"| 東京 | b   |",
+				"| e\u0301    | 👩‍💻  |",
+				"| Rome | 1   |",
 			},
-			wantErr: false,
+		},
+		{
+			name: "only unescaped pipes split cells",
+			rows: []string{`|A\|B|Age|`, "|---|---|", `|C\|D|1|`, `|E\\|2|`, `|F\\\|G|3|`},
+			want: []string{
+				`| A\|B   | Age |`,
+				`| ------ | --- |`,
+				`| C\|D   | 1   |`,
+				`| E\\    | 2   |`,
+				`| F\\\|G | 3   |`,
+			},
 		},
 	}
 	for _, testTable := range tests {
@@ -104,5 +117,27 @@ func TestAlign(t *testing.T) {
 				t.Errorf("Align() = %v, want %v", got, testTable.want)
 			}
 		})
+	}
+}
+
+func TestAlignLimitsPaddingWithoutTruncating(t *testing.T) {
+	t.Parallel()
+
+	long := strings.Repeat("x", 5000)
+	rows := []string{"| ID | Description |", "| --- | --- |", "| 1 | " + long + " |", "| 2 | y |"}
+	want := []string{
+		"| ID  | Description" + strings.Repeat(" ", 39) + " |",
+		"| --- | " + strings.Repeat("-", 50) + " |",
+		"| 1   | " + long + " |",
+		"| 2   | y" + strings.Repeat(" ", 49) + " |",
+	}
+
+	got, err := mdalign.Align(rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !reflect.DeepEqual(got, want) {
+		t.Error("expected 50 columns of padding with the long cell preserved in full")
 	}
 }

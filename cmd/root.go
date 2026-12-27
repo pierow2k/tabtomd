@@ -53,6 +53,7 @@ var (
 // converting tab-delimited data to Markdown tables.
 var rootCmd = &cobra.Command{
 	Use:   "tabtomd",
+	Args:  cobra.NoArgs,
 	Short: "Convert tab delimited data to a Markdown table",
 	Long: `tabtomd converts tab-delimited data to a Markdown table.
 
@@ -139,7 +140,7 @@ func handleOutput(markdownTable string) error {
 			return fmt.Errorf("failed to write to file: %w", err)
 		}
 
-		logrus.Infof("Markdown table successfully written to %s\n", cfg.outputFilename)
+		logrus.Infof("Markdown table successfully written to %s", cfg.outputFilename)
 
 	case cfg.pasteFlag:
 		if err := clipboard.WriteAll(markdownTable); err != nil {
@@ -149,7 +150,9 @@ func handleOutput(markdownTable string) error {
 		logrus.Info("Markdown table copied to clipboard.")
 
 	default:
-		fmt.Println(markdownTable)
+		if _, err := fmt.Println(markdownTable); err != nil {
+			return fmt.Errorf("failed to write Markdown to stdout: %w", err)
+		}
 	}
 
 	return nil

@@ -13,17 +13,17 @@ the results to your screen or a file.
 
 > Refer to the [Installation](/docs/installation/) instructions.
 
-**What commands are available in tabtomd?**
+**Which flags can I use?**
 
-> Refer to [Commands and Flags](/docs/commands/)
+> Refer to [Usage and Flags](/docs/commands/)
 
-**How can I get help with a specific command?**
+**How do I display help?**
 
 > Refer to [Getting Help](/docs/help_examples/)
 
 **How can I get additional help with tabtomd?**
 
-> Refer to the [Additional Help](/docs/additionalhelp) section.
+> Refer to the [Additional Help](/docs/additional_help/) section.
 
 **How can I contribute to the tabtomd project?**
 
