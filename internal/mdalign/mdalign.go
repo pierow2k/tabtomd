@@ -29,18 +29,17 @@ func isSeparatorRow(row string) bool {
 }
 
 // parseRow splits a single Markdown table row into its cells, with
-// whitespace trimmed from each cell. It returns nil if the row is the
-// header separator (which carries no data) or is not a valid table row
-// (i.e., contains no pipe-delimited cells).
-func parseRow(row string) []string {
+// whitespace trimmed from each cell. It returns nil for a header
+// separator or a line without pipes.
+func parseRow(row string, afterHeader bool) []string {
 	// strings.Split on a row containing at least one pipe yields at
 	// least two parts: the empty segments before the first pipe and
 	// after the last pipe. Fewer parts means the row has no pipes and
 	// therefore no cells to parse.
 	const minSplitParts = 2
 
-	// Skip the header separator line, as it doesn't contain data.
-	if isSeparatorRow(row) {
+	// Rows of dashes elsewhere in the table are data.
+	if afterHeader && isSeparatorRow(row) {
 		return nil
 	}
 
@@ -82,12 +81,13 @@ func updateColumnWidths(columnWidths []int, cells []string) {
 // rows have inconsistent column counts.
 func parseMarkdownTable(rows []string) ([][]string, []int, error) {
 	var (
-		columnWidths []int
-		tableData    = make([][]string, 0, len(rows))
+		columnWidths   []int
+		tableData      = make([][]string, 0, len(rows))
+		separatorIndex = -1
 	)
 
 	for rowIndex, row := range rows {
-		cells := parseRow(row)
+		cells := parseRow(row, rowIndex == separatorIndex)
 		if cells == nil {
 			// Not a data row: either the header separator or a line that
 			// doesn't look like a table row.
@@ -98,6 +98,7 @@ func parseMarkdownTable(rows []string) ([][]string, []int, error) {
 		// every subsequent row must match it.
 		if len(tableData) == 0 {
 			columnWidths = make([]int, len(cells))
+			separatorIndex = rowIndex + 1
 		} else if len(cells) != len(columnWidths) {
 			return nil, nil, fmt.Errorf("%w: row %d has inconsistent column count",
 				ErrAlignmentFailed, rowIndex+1)
