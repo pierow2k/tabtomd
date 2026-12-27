@@ -1,5 +1,4 @@
 name: Golang CI
-description: 'Runs linter, test, and static analysers'
 
 on:
   pull_request:
@@ -30,6 +29,10 @@ jobs:
           go-version-file: 'go.mod'
       - name: Run tests
         run: go test -race ./...
+      - name: Validate fuzz seeds and test the corpus tools
+        run: |
+          python3 tools/fuzz_corpus.py validate
+          python3 tools/test_fuzz_corpus.py
 
   go-vet:
     runs-on: ubuntu-latest
