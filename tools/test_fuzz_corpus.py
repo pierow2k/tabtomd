@@ -46,6 +46,28 @@ class CorpusTests(unittest.TestCase):
         seed.write_bytes(b"bad data")
         self.assertIn("one", self.tool("validate", success=False))
 
+    def test_import_only_new_passing_inputs(self):
+        source = self.root / "cache" / "tabto" / TARGET.name
+        source.mkdir(parents=True)
+        (source / "a").write_bytes(VALID)
+        (source / "b").write_bytes(VALID)
+        (source / "c").write_bytes(SKIPPED)
+        self.assertIn("Added 1 files", self.tool("import", "cache", "--export", "review"))
+        self.assertFalse(list(self.target.iterdir()))
+        self.tool("import", "review", "cache")
+        self.assertEqual([p.read_bytes() for p in self.target.iterdir()], [VALID])
+        self.assertIn("Added 0 files", self.tool("import", "cache"))
+        self.tool("validate")
+
+    def test_bad_import_leaves_existing_files_untouched(self):
+        (self.target / "regression").write_bytes(VALID)
+        source = self.root / "cache" / "tabto" / TARGET.name
+        source.mkdir(parents=True)
+        (source / "good").write_bytes(VALID.replace(b"a|b", b"other"))
+        (source / "malformed").write_bytes(b"invalid seed")
+        self.tool("import", "cache", success=False)
+        self.assertEqual([p.read_bytes() for p in self.target.iterdir()], [VALID])
+
 
 if __name__ == "__main__":
     unittest.main()

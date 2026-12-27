@@ -1,10 +1,13 @@
 """Manage tabtomd's file-based Go fuzz seeds from the module root."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
+import tempfile
 
 
 TARGETS = {
@@ -96,16 +99,74 @@ def replay(root, seeds, candidates=()):
     return skipped
 
 
+def candidate_files(sources):
+    for source in sources:
+        for package, targets in TARGETS.items():
+            for target in targets:
+                for path in entries(source / package / target):
+                    if not path.name.startswith("."):
+                        yield package, target, path.read_bytes()
+
+
+def import_seeds(sources, export):
+    """Stage candidates, replay them together, then publish only passing files."""
+    seeds = inventory(Path("."))
+    candidates = {}
+    duplicates = 0
+    for package, target, data in candidate_files(sources):
+        key = (package, target, data)
+        if key in seeds:
+            duplicates += 1
+            continue
+        # Use Go's content-based name, never a downloaded filename.
+        name = hashlib.sha256(data).hexdigest()[:16]
+        dest = seed_dir(package, target) / name
+        if dest.exists() or dest in candidates:
+            raise ValueError(f"Refusing to replace {dest}")
+        seeds[key] = dest
+        output = export / package / target / name if export else dest
+        candidates[dest] = (output, data)
+
+    # Go reads testdata from the package working directory. Keep untested files
+    # out of the checkout, even if a test fails or the import is interrupted.
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        for filename in ("go.mod", "go.sum"):
+            shutil.copy(filename, root)
+        shutil.copytree("internal", root / "internal")
+        for dest, (_, data) in candidates.items():
+            (root / dest).parent.mkdir(parents=True, exist_ok=True)
+            (root / dest).write_bytes(data)
+        skipped = replay(root, seeds, candidates)
+
+    for path, (dest, data) in candidates.items():
+        if path in skipped:
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with dest.open("xb") as output:
+            output.write(data)
+    print(f"Added {len(candidates) - len(skipped)} files, "
+          f"ignored {duplicates} duplicates and {len(skipped)} skipped inputs.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("stats", help="count file seeds and cached inputs by target")
     commands.add_parser("validate", help="reject duplicate, skipped or failing seeds")
+    importer = commands.add_parser("import", help="replay and import passing cache inputs")
+    importer.add_argument("sources", nargs="*", type=Path, help="candidate directories (default: Go fuzz cache)")
+    importer.add_argument("--export", type=Path, help="save new inputs separately for review")
     args = parser.parse_args()
     if args.command == "stats":
         stats()
     elif args.command == "validate":
         replay(Path("."), inventory(Path(".")))
+    elif args.command == "import":
+        for source in args.sources:
+            if not source.is_dir():
+                parser.error(f"missing source directory: {source}")
+        import_seeds(args.sources or [cache_root()], args.export)
 
 
 if __name__ == "__main__":
