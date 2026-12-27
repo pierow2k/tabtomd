@@ -67,12 +67,9 @@ GitHub.sublime-settings
 Makefile
 _WIP/*
 bin/*
-!bin/.gitkeep
 dist/*
-!dist/.gitkeep
 site/public/*
 !site/public/.gitkeep
 site/README.md
 doc/tabtomd.1
 doc/tabtomd.1.pdf
-tmp/dist
