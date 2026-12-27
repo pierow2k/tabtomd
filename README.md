@@ -5,7 +5,7 @@
 ![Website](https://img.shields.io/website?url=https%3A%2F%2Ftabtomd.daspyro.de)
  ![GitHub go.mod Go version](https://img.shields.io/github/go-mod/go-version/pierow2k/tabtomd) ![License](https://img.shields.io/github/license/pierow2k/tabtomd) [![Codacy Badge](https://app.codacy.com/project/badge/Grade/086e9addfdba490aa0669cc094b8fe0e)](https://app.codacy.com/gh/pierow2k/tabtomd/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 
-**Transform Tab-Delimited Data into Polished Markdown Tables in Seconds**
+**Convert raw data into clean Markdown tables from the command line.**
 
 Run `tabtomd` to convert tab-delimited text from the clipboard into a Markdown
 table on standard output. Use `--input` to read a file, `--output` to save the
