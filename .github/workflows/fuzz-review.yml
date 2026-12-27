@@ -1,0 +1,71 @@
+name: Weekly fuzz corpus review
+
+on:
+  schedule:
+    - cron: '17 4 * * 0'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: fuzz-corpus-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Collect successful scheduled runs from the default branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run list --workflow fuzz.yml --branch "$BASE" --event schedule --status success \
+            --created ">=$(date -u -d '7 days ago' +%F)" --json databaseId --jq '.[].databaseId' > "$RUNNER_TEMP/runs"
+          while read -r run; do
+            gh run download "$run" --name fuzz-candidates --dir "$RUNNER_TEMP/candidates/$run"
+          done < "$RUNNER_TEMP/runs"
+
+      - name: Revalidate discoveries against current code
+        shell: bash
+        run: |
+          if [[ -s "$RUNNER_TEMP/runs" ]]; then
+            python3 tools/fuzz_corpus.py import "$RUNNER_TEMP"/candidates/* | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          python3 tools/fuzz_corpus.py validate
+
+      - name: Propose new seeds for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="automation/fuzz-corpus-$GITHUB_RUN_ID"
+          git switch -c "$branch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for dir in internal/*/testdata/fuzz/*; do
+            git add -- "$dir"
+            if ! git diff --cached --quiet; then
+              git commit -m "test(fuzz): add validated seeds for ${dir##*/}"
+            fi
+          done
+          if git diff --quiet "$GITHUB_SHA" HEAD; then
+            echo 'No new seeds to review.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git -c credential.helper='!gh auth git-credential' push origin "$branch"
+          gh pr create --base "$BASE" --head "$branch" --title "test(fuzz): expand the regression corpus" \
+            --body "Validated nightly discoveries. Review each target's additions before merging. $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
