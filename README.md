@@ -1,9 +1,9 @@
 # tabtomd
 <!-- markdownlint-disable no-inline-html no-emphasis-as-heading -->
-![tabtomd Banner](./doc/tabtomd_banner-1200x400.png)
+![tabtomd Banner](./assets/tabtomd_banner-1200x400.png)
 
 ![Website](https://img.shields.io/website?url=https%3A%2F%2Ftabtomd.daspyro.de)
- ![GitHub go.mod Go version](https://img.shields.io/github/go-mod/go-version/pierow2k/tabtomd) ![License](https://img.shields.io/github/license/pierow2k/tabtomd) ![Libraries.io dependency status for GitHub repo](https://img.shields.io/librariesio/github/pierow2k/tabtomd) [![Codacy Badge](https://app.codacy.com/project/badge/Grade/086e9addfdba490aa0669cc094b8fe0e)](https://app.codacy.com/gh/pierow2k/tabtomd/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
+ ![GitHub go.mod Go version](https://img.shields.io/github/go-mod/go-version/pierow2k/tabtomd) ![License](https://img.shields.io/github/license/pierow2k/tabtomd) [![Codacy Badge](https://app.codacy.com/project/badge/Grade/086e9addfdba490aa0669cc094b8fe0e)](https://app.codacy.com/gh/pierow2k/tabtomd/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 
 **Transform Tab-Delimited Data into Polished Markdown Tables in Seconds**
 
