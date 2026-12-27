@@ -100,3 +100,38 @@ func TestOutputDirectoryMissing(t *testing.T) {
 		t.Errorf("expected wrapped missing path error, got %v", err)
 	}
 }
+
+func TestStdoutCompactTable(t *testing.T) {
+	t.Parallel()
+
+	process := command(t, "-q", "-n", "-i", "data.tsv")
+	writeFile(t, filepath.Join(process.Dir, "data.tsv"), "ID\tNote\n1\t\n\n2\tA|B\n")
+
+	got, err := process.CombinedOutput()
+	if err != nil {
+		t.Fatalf("compact conversion: %v: %s", err, got)
+	}
+
+	const want = "| ID | Note |\n| --- | --- |\n| 1 |  |\n|  |  |\n| 2 | A\\|B |\n"
+
+	if string(got) != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestStdoutWriteFailure(t *testing.T) {
+	t.Parallel()
+
+	process := command(t, "-q", "-i", "data.tsv")
+	path := filepath.Join(process.Dir, "data.tsv")
+	writeFile(t, path, "ID\tNote")
+
+	readOnly, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer readOnly.Close() //nolint:errcheck // Read-only fixture.
+
+	process.Stdout = readOnly
+	requireFailure(t, process, "failed to write Markdown to stdout")
+}
