@@ -1,0 +1,2 @@
+go test fuzz v1
+string("\x9e\t\x8e\t\xa6\t\xf7\t\xbe\t\xdd\t\xf7")

@@ -1,0 +1,2 @@
+go test fuzz v1
+string("0\t\xea\t\xea\t0\t\xea\t\xea\t0\t0")
