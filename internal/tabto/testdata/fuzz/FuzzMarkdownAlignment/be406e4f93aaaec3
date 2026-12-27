@@ -1,0 +1,2 @@
+go test fuzz v1
+string("П\x91\xa9\u200d💻")

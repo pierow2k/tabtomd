@@ -1,0 +1,2 @@
+go test fuzz v1
+string("\x13\xdb\x1b\x98")

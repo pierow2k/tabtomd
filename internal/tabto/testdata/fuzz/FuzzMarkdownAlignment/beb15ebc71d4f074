@@ -1,0 +1,2 @@
+go test fuzz v1
+string("0\x1b0\x1f0\v0\x1b0\v0\x7f0\x1f0\x7f0\x0e0\b000\x1a0\x1a0\x160")

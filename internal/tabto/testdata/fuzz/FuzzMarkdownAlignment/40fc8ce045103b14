@@ -1,0 +1,2 @@
+go test fuzz v1
+string("畑\x95\x8c\xe7\x95\xe7畕\x95\x8c界\xe7")

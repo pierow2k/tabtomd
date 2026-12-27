@@ -1,0 +1,2 @@
+go test fuzz v1
+string("\x1bX000000\xff0000000000000000000000\xbf\xbf\xbf")

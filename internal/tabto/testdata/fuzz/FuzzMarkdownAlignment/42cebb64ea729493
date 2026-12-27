@@ -1,0 +1,2 @@
+go test fuzz v1
+string("0\xf7\vҷ\xe50\xd9")
