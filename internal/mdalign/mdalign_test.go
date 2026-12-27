@@ -40,6 +40,24 @@ func TestAlign(t *testing.T) {
 			wantErr: false,
 		},
 		{
+			name: "separator-like rows in the table body",
+			rows: []string{
+				"| Name | Score |",
+				"|---|---|",
+				"| - | - |",
+				"| A | 1 |",
+				"| --- | :---: |",
+			},
+			want: []string{
+				"| Name | Score |",
+				"| ---- | ----- |",
+				"| -    | -     |",
+				"| A    | 1     |",
+				"| ---  | :---: |",
+			},
+			wantErr: false,
+		},
+		{
 			name:    "inconsistent column count",
 			rows:    []string{"| h1 | h2 |", "|---|---|", "| d1 |"},
 			want:    nil,
